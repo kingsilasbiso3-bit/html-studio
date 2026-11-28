@@ -1,89 +1,1759 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171923">
-<meta name="description" content="An offline library for storing, editing, and running HTML files.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101827">
 <title>HTML Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+
 <style>
-:root{color-scheme:dark;--bg:#10121a;--panel:#191d29;--panel2:#222838;--line:#343c50;--text:#f3f5fa;--muted:#a6afc2;--accent:#7168ef}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{position:sticky;top:0;z-index:3;background:#141722ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px max(14px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:18px;margin:0} .sub{font-size:11px;color:var(--muted)} main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:13px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
-button,.filelabel{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 12px;font-weight:600;font-size:13px;cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.4}
-input,textarea{width:100%;background:#111520;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
-textarea{font:12px/1.55 ui-monospace,monospace;resize:vertical;min-height:280px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);border-radius:10px;padding:10px}.stat b{display:block;font-size:19px}.stat small,.muted{color:var(--muted);font-size:12px}
-#files{display:grid;gap:6px;max-height:250px;overflow:auto;margin-top:9px}
-.file{display:flex;justify-content:space-between;text-align:left;align-items:center;gap:8px;width:100%}.file.active{border-color:var(--accent);background:#302d55}
-.tabs{display:flex;gap:7px}.tabs button.active{border-color:var(--accent);background:#302d55}
-iframe{width:100%;height: min(65vh,620px);border:0;border-radius:9px;background:white}
-.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 0 20px}
-@media(min-width:760px){main{grid-template-columns:300px 1fr;align-items:start}header{padding-left:max(calc((100vw - 972px)/2),14px);padding-right:max(calc((100vw - 972px)/2),14px)}.library{grid-column:1}.workspace{grid-column:2;grid-row:1 / span 2}.stats{grid-column:1}}
+:root {
+  --bg:#0b1220;
+  --panel:#131e30;
+  --panel2:#1a2940;
+  --text:#edf3fc;
+  --muted:#9aabc2;
+  --accent:#4d91ef;
+  --border:#2c3b52;
+  --danger:#d64d5c;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,select,textarea {font:inherit}
+button {
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:9px 12px;
+  cursor:pointer;
+}
+button:hover {filter:brightness(1.2)}
+button.primary {background:#245ba8;border-color:#3979ca}
+button.danger {background:#702c38;border-color:#a34451}
+button:disabled {opacity:.5;cursor:not-allowed}
+input,select,textarea {
+  background:#0b1423;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:9px;
+}
+input[type=color] {padding:2px;width:42px;height:35px}
+input[type=range] {padding:0;width:100px}
+label {display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+.small {font-size:12px}
+#appHeader {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 16px;
+  background:#101827;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+#appHeader h1 {font-size:19px;margin:0}
+.header-actions {display:flex;gap:7px;flex-wrap:wrap}
+#updateNotice {
+  background:#1e3b61;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+#tabs {
+  display:flex;
+  gap:7px;
+  padding:12px;
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+.tab {white-space:nowrap}
+.tab.active {background:var(--accent);border-color:var(--accent)}
+main {padding:14px;max-width:1500px;margin:auto}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:13px;
+  margin-bottom:12px;
+}
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.spacer {flex:1}
+#workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:12px;
+}
+#code {
+  width:100%;
+  min-height:65vh;
+  resize:vertical;
+  font-family:Consolas,Monaco,monospace;
+  font-size:14px;
+  line-height:1.5;
+  tab-size:2;
+  white-space:pre;
+}
+#previewFrame {
+  width:100%;
+  height:65vh;
+  border:0;
+  background:white;
+  border-radius:6px;
+}
+#previewWrap {position:relative;background:white}
+#previewInk {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  touch-action:none;
+}
+#previewInk.active {
+  pointer-events:auto;
+  cursor:crosshair;
+}
+#previewTools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:10px 0;
+}
+#projectList,#documentList {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.listItem {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px;
+  background:var(--panel2);
+  border-radius:7px;
+}
+.listItem .itemName {
+  min-width:0;
+  overflow-wrap:anywhere;
+  flex:1;
+}
+.itemActions {display:flex;gap:5px;flex-wrap:wrap}
+#docContent {
+  background:#fff;
+  color:#202020;
+  padding:22px;
+  min-height:60vh;
+  overflow:auto;
+  line-height:1.6;
+  border-radius:7px;
+}
+#docContent img {max-width:100%}
+#docContent table {border-collapse:collapse;max-width:100%}
+#docContent td,#docContent th {border:1px solid #aaa;padding:5px}
+#pdfViewerHost {
+  width:100%;
+  height:72vh;
+  overflow:auto;
+  background:#323639;
+  border-radius:8px;
+  padding:12px;
+}
+.pdf-page {
+  position:relative;
+  width:max-content;
+  margin:0 auto 18px;
+  background:white;
+  box-shadow:0 2px 10px #0008;
+}
+.pdf-page canvas {display:block}
+.pdf-ink {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  touch-action:pan-y;
+}
+.pdf-ink.annotating {
+  touch-action:none;
+  cursor:crosshair;
+}
+#pdfAnnotationToolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+#docNotes {
+  width:100%;
+  min-height:90px;
+  resize:vertical;
+}
+.status {font-size:12px;color:var(--muted);margin-top:8px}
+hr {border:0;border-top:1px solid var(--border);margin:14px 0}
+@media(max-width:850px) {
+  #workspace {grid-template-columns:1fr}
+  #code {min-height:45vh}
+  #previewFrame {height:55vh}
+}
+@media(max-width:500px) {
+  main {padding:8px}
+  #appHeader {align-items:flex-start;flex-direction:column}
+  .toolbar button {padding:8px}
+  #pdfViewerHost {height:65vh;padding:5px}
+}
+</style>
+</head>
+
+<body>
+
+<header id="appHeader">
+  <h1>HTML Studio</h1>
+  <div class="header-actions">
+    <button id="backupBtn">Backup</button>
+    <button id="restoreBtn">Restore</button>
+    <button id="newProjectBtn" class="primary">New Project</button>
+  </div>
+</header>
+
+<div id="updateNotice" class="hidden">
+  <span>A new version of HTML Studio is available.</span>
+  <button id="updateNow" class="primary">Update Now</button>
+</div>
+
+<nav id="tabs">
+  <button class="tab active" data-tab="editorSection">HTML Editor</button>
+  <button class="tab" data-tab="projectsSection">Projects</button>
+  <button class="tab" data-tab="documentsSection">Documents</button>
+</nav>
+
+<main>
+
+<!-- EDITOR -->
+
+<section id="editorSection">
+
+  <div class="panel">
+    <div class="toolbar">
+      <input id="projectName" placeholder="Project name" style="flex:1;min-width:150px">
+      <button id="saveProjectBtn" class="primary">Save</button>
+      <button id="downloadHtmlBtn">Download HTML</button>
+      <button id="fullscreenBtn">Fullscreen Preview</button>
+    </div>
+
+    <div class="toolbar">
+      <span id="saveStatus" class="status">Ready</span>
+      <span class="spacer"></span>
+      <button id="runBtn">Run Preview</button>
+      <button id="clearCodeBtn" class="danger">Clear Code</button>
+    </div>
+
+    <div id="workspace">
+      <div>
+        <h3>Code Editor</h3>
+        <textarea id="code" spellcheck="false"
+          placeholder="Write your HTML, CSS and JavaScript here..."></textarea>
+      </div>
+
+      <div>
+        <h3>Live Preview</h3>
+
+        <div id="previewTools">
+          <button id="previewInkToggle">Enable Preview Drawing</button>
+          <label>Tool
+            <select id="previewTool">
+              <option value="pen">Pen</option>
+              <option value="highlighter">Highlighter</option>
+              <option value="eraser">Eraser</option>
+            </select>
+          </label>
+          <label>Color
+            <input type="color" id="previewColor" value="#ff3030">
+          </label>
+          <label>Size
+            <input type="range" id="previewSize" min="1" max="25" value="4">
+          </label>
+          <button id="previewUndo">Undo</button>
+          <button id="previewClear">Clear</button>
+        </div>
+
+        <div id="previewWrap">
+          <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+          <canvas id="previewInk"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- PROJECTS -->
+
+<section id="projectsSection" class="hidden">
+
+  <div class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">Saved Projects</h2>
+      <span class="spacer"></span>
+      <button id="importHtmlBtn">Import HTML</button>
+      <input type="file" id="htmlFileInput" accept=".html,.htm" class="hidden">
+    </div>
+    <div id="projectList"></div>
+  </div>
+
+</section>
+
+<!-- DOCUMENTS -->
+
+<section id="documentsSection" class="hidden">
+
+  <div class="panel">
+    <div class="toolbar">
+      <h2 style="margin:0">Document Library</h2>
+      <span class="spacer"></span>
+      <button id="importDocumentBtn" class="primary">Import Document</button>
+      <input type="file" id="documentFileInput"
+        accept=".pdf,.docx,.txt,.md"
+        multiple class="hidden">
+    </div>
+
+    <p class="muted small">
+      Supported files: PDF, DOCX, TXT and Markdown. Documents are stored locally on this device.
+    </p>
+
+    <div id="documentList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <strong id="docTitle">Choose a document</strong>
+      <span class="spacer"></span>
+      <button id="downloadDocumentBtn" disabled>Download Original</button>
+      <button id="deleteDocumentBtn" class="danger" disabled>Delete</button>
+    </div>
+
+    <div id="docEmpty" class="muted">
+      Select a document from your library or import a new one.
+    </div>
+
+    <div id="pdfAnnotationToolbar" class="hidden">
+      <button id="docAnnotateToggle" class="primary">Enable Annotation</button>
+
+      <label>Tool
+        <select id="docInkTool">
+          <option value="pen">Pen</option>
+          <option value="highlighter">Highlighter</option>
+          <option value="eraser">Eraser</option>
+        </select>
+      </label>
+
+      <label>Color
+        <input id="docInkColor" type="color" value="#ff3030">
+      </label>
+
+      <label>Size
+        <input id="docInkSize" type="range" min="1" max="30" value="4">
+      </label>
+
+      <button id="docUndo">Undo</button>
+      <button id="docClear" class="danger">Clear All</button>
+
+      <button id="docZoomOut">Zoom −</button>
+      <button id="docZoomIn">Zoom +</button>
+    </div>
+
+    <div id="pdfViewerHost" class="hidden"></div>
+
+    <article id="docContent" class="hidden"></article>
+
+    <hr>
+
+    <label for="docNotes">Document Notes</label>
+    <textarea id="docNotes" placeholder="Write notes about this document..." disabled></textarea>
+
+    <div id="docNoteStatus" class="status"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Google Docs</h3>
+    <p class="muted small">
+      Open a Google Docs document using its link. Private documents require your Google account.
+      To annotate a Google Doc inside this app, export it as a PDF and import that PDF here.
+    </p>
+    <div class="toolbar">
+      <input id="googleDocsUrl" placeholder="Paste Google Docs URL" style="flex:1;min-width:180px">
+      <button id="openGoogleDocsBtn">Open Google Docs</button>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+'use strict';
+
+/* ==========================================
+   DATABASE
+========================================== */
+
+const DB_NAME = 'HTMLStudioOffline';
+const STORE_NAME = 'files';
+
+let db;
+let projects = [];
+let documents = [];
+let currentProject = null;
+let currentDoc = null;
+let documentURL = null;
+let currentPdf = null;
+let pdfZoom = 1;
+let pdfAnnotating = false;
+let documentZoom = 1;
+let previewDrawing = false;
+let previewStrokes = [];
+let previewStroke = null;
+let saveTimer = null;
+let waitingWorker = null;
+
+const $ = id => document.getElementById(id);
+
+function makeId() {
+  return 'item-' + Date.now() + '-' +
+    Math.random().toString(36).slice(2,9);
+}
+
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open(DB_NAME);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+
+      if(!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME,{keyPath:'id'});
+      }
+    };
+
+    request.onsuccess = () => {
+      db = request.result;
+      resolve(db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function databaseTransaction(mode,action) {
+  return new Promise((resolve,reject) => {
+    const transaction = db.transaction(STORE_NAME,mode);
+    const store = transaction.objectStore(STORE_NAME);
+    let request;
+
+    try {
+      request = action(store);
+    } catch(error) {
+      reject(error);
+      return;
+    }
+
+    transaction.oncomplete = () => resolve(request?.result);
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function getAllRecords() {
+  return databaseTransaction('readonly',store => store.getAll());
+}
+
+function putRecord(record) {
+  return databaseTransaction('readwrite',store => store.put(record));
+}
+
+function deleteRecord(id) {
+  return databaseTransaction('readwrite',store => store.delete(id));
+}
+
+async function refreshData() {
+  const records = await getAllRecords();
+
+  projects = [];
+  documents = [];
+
+  for(const record of records || []) {
+    const type = record.type ||
+      (record.blob ? 'document' : 'project');
+
+    if(type === 'document' || record.blob) {
+      documents.push(record);
+    } else {
+      projects.push(record);
+    }
+  }
+
+  renderProjects();
+  renderDocuments();
+}
+
+/* ==========================================
+   TAB NAVIGATION
+========================================== */
+
+document.querySelectorAll('.tab').forEach(button => {
+  button.addEventListener('click',() => {
+    document.querySelectorAll('.tab').forEach(item =>
+      item.classList.remove('active')
+    );
+
+    button.classList.add('active');
+
+    document.querySelectorAll('main > section').forEach(section =>
+      section.classList.add('hidden')
+    );
+
+    $(button.dataset.tab).classList.remove('hidden');
+  });
+});
+
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.tab === id
+    );
+  });
+
+  document.querySelectorAll('main > section').forEach(section =>
+    section.classList.add('hidden')
+  );
+
+  $(id).classList.remove('hidden');
+}
+
+/* ==========================================
+   PROJECT MANAGEMENT
+========================================== */
+
+function defaultHTML() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Project</title>
+<style>
+body {
+  font-family:Arial,sans-serif;
+  padding:30px;
+  background:#f3f5f8;
+  color:#202938;
+}
+h1 {color:#2466b3}
 </style>
 </head>
 <body>
-<header><div><h1>HTML Studio</h1><div class="sub">Your offline HTML workspace</div></div><button id="install" class="primary hidden">Install app</button></header>
-<main>
-<section class="stats">
- <div class="stat"><b id="count">0</b><small>Saved files</small></div>
- <div class="stat"><b id="size">0 KB</b><small>Library size</small></div>
- <div class="stat"><b id="state">Offline-ready</b><small>App status</small></div>
-</section>
-<section class="panel library">
- <div class="row between"><strong>My HTML Library</strong><button id="new">＋ New</button></div>
- <div class="row" style="margin-top:9px"><button id="import">Import HTML</button><button id="backup">Backup library</button><input id="picker" type="file" accept=".html,.htm,text/html" multiple class="hidden"></div>
- <input id="search" placeholder="Search files…" style="margin-top:9px">
- <div id="files"><div class="muted">Loading library…</div></div>
- <p class="muted">Files are stored on this device in your browser's local database. Export backups regularly.</p>
-</section>
-<section class="panel workspace">
- <div class="row between"><strong>Workspace</strong><span class="muted" id="selectedName">No file selected</span></div>
- <input id="filename" placeholder="Filename.html" disabled style="margin-top:10px">
- <div class="row" style="margin-top:8px">
-  <button id="save" class="primary" disabled>Save</button><button id="download" disabled>Download HTML</button><button id="remove" disabled>Delete</button>
- </div>
- <div class="tabs" style="margin:13px 0 9px"><button id="editTab" class="active">Code</button><button id="previewTab">Preview</button></div>
- <div id="editor"><textarea id="code" spellcheck="false" placeholder="HTML source code…" disabled></textarea><div class="row between" style="margin-top:8px"><span class="muted" id="chars">0 characters</span><button id="run" class="primary" disabled>▶ Run HTML</button></div></div>
- <div id="previewArea" class="hidden"><div class="row between" style="margin-bottom:8px"><span class="muted">Interactive preview</span><button id="refresh">Refresh</button></div><iframe id="preview" title="HTML preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe><p class="muted">The preview is sandboxed. Some browser permissions and external services may be restricted.</p></div>
-</section>
-<footer>HTML Studio • Local-first • Works offline after installation</footer>
-</main>
-<script>
-(()=> {
-'use strict';
-const $=id=>document.getElementById(id);
-let db,items=[],selected=null,deferredInstall=null;
-const starter='<!doctype html>\\n<html lang="en">\\n<head>\\n<meta charset="utf-8">\\n<meta name="viewport" content="width=device-width,initial-scale=1">\\n<title>My project</title>\\n</head>\\n<body>\\n<h1>Hello, world!</h1>\\n<p>Start building here.</p>\\n</body>\\n</html>';
-function msg(s){$('state').textContent=s}
-function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('HTMLStudioOffline',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function tx(mode,fn){return new Promise((resolve,reject)=>{let t=db.transaction('files',mode),v;try{v=fn(t.objectStore('files'))}catch(e){reject(e);return}t.oncomplete=()=>resolve(v);t.onerror=()=>reject(t.error)})}
-async function refresh(){items=await new Promise((resolve,reject)=>{let r=db.transaction('files').objectStore('files').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});items.sort((a,b)=>b.updated-a.updated);$('count').textContent=items.length;$('size').textContent=(items.reduce((n,x)=>n+new Blob([x.code]).size,0)/1024).toFixed(1)+' KB';render()}
-function render(){let q=$('search').value.toLowerCase();$('files').replaceChildren();let found=items.filter(x=>x.name.toLowerCase().includes(q));if(!found.length){let p=document.createElement('p');p.className='muted';p.textContent=items.length?'No matching files.':'No files yet. Create or import an HTML file.';$('files').append(p);return}found.forEach(f=>{let b=document.createElement('button');b.className='file'+(f.id===selected?' active':'');let span=document.createElement('span');span.textContent='▤ '+f.name;let small=document.createElement('small');small.className='muted';small.textContent=new Date(f.updated).toLocaleDateString();b.append(span,small);b.onclick=()=>choose(f);$('files').append(b)})}
-function controls(on){['filename','code','save','download','remove','run'].forEach(id=>$(id).disabled=!on)}
-function choose(f){selected=f.id;$('filename').value=f.name;$('code').value=f.code;$('selectedName').textContent=f.name;controls(true);$('chars').textContent=f.code.length.toLocaleString()+' characters';render();tab('edit')}
-function tab(which){$('editor').classList.toggle('hidden',which!=='edit');$('previewArea').classList.toggle('hidden',which!=='preview');$('editTab').classList.toggle('active',which==='edit');$('previewTab').classList.toggle('active',which==='preview')}
-async function create(){let f={id:crypto.randomUUID(),name:'Untitled.html',code:starter,updated:Date.now()};await tx('readwrite',s=>s.add(f));await refresh();choose(f)}
-async function save(){if(!selected)return;let name=$('filename').value.trim();if(!name){alert('Enter a filename.');return}if(!/\\.html?$/i.test(name))name+='.html';if(items.some(x=>x.id!==selected&&x.name.toLowerCase()===name.toLowerCase())){alert('A file with that name already exists.');return}let f={id:selected,name,code:$('code').value,updated:Date.now()};await tx('readwrite',s=>s.put(f));await refresh();choose(f);msg('Saved')}
-function run(){ $('preview').srcdoc=$('code').value;tab('preview')}
-function download(name,code){let u=URL.createObjectURL(new Blob([code],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-$('new').onclick=create;$('save').onclick=save;$('run').onclick=run;$('previewTab').onclick=run;$('editTab').onclick=()=>tab('edit');$('refresh').onclick=run;$('search').oninput=render;
-$('code').oninput=()=>$('chars').textContent=$('code').value.length.toLocaleString()+' characters';
-$('download').onclick=()=>download($('filename').value||'project.html',$('code').value);
-$('remove').onclick=async()=>{if(!selected||!confirm('Delete this file permanently?'))return;await tx('readwrite',s=>s.delete(selected));selected=null;$('filename').value='';$('code').value='';$('selectedName').textContent='No file selected';$('preview').srcdoc='';controls(false);await refresh();tab('edit')};
-$('import').onclick=()=>$('picker').click();
-$('picker').onchange=async e=>{for(let file of e.target.files){let f={id:crypto.randomUUID(),name:file.name,code:await file.text(),updated:Date.now()};await tx('readwrite',s=>s.add(f))}await refresh();e.target.value='';msg('Imported')};
-$('backup').onclick=()=>{let data=JSON.stringify(items.map(({name,code,updated})=>({name,code,updated})),null,2);download('html-studio-backup.json',data)};
-$('install').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('install').classList.add('hidden')}else alert('In your browser menu, choose “Add to Home screen” or “Install app”.')};
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('install').classList.remove('hidden')});
-if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>msg('Ready')).catch(()=>msg('Browser mode')))}
-(async()=>{try{db=await openDB();await refresh();controls(false);if(window.matchMedia('(display-mode: standalone)').matches)msg('Installed')}catch(e){msg('Storage error');console.error(e)}})();
-})();
+<h1>Hello, HTML Studio!</h1>
+<p>Start creating your project here.</p>
+</body>
+</html>`;
+}
+
+function getProjectCode(project) {
+  return project.code ??
+    project.html ??
+    project.content ??
+    '';
+}
+
+async function createProject() {
+  const project = {
+    id:makeId(),
+    type:'project',
+    name:'Untitled Project',
+    code:defaultHTML(),
+    updatedAt:Date.now(),
+    previewAnnotations:[]
+  };
+
+  await putRecord(project);
+  await refreshData();
+  await openProject(project.id);
+  showTab('editorSection');
+}
+
+async function openProject(id) {
+  const project = projects.find(item => item.id === id);
+  if(!project) return;
+
+  currentProject = project;
+
+  $('projectName').value =
+    project.name || project.title || 'Untitled Project';
+
+  $('code').value = getProjectCode(project);
+
+  previewStrokes = project.previewAnnotations || [];
+
+  runPreview();
+  drawPreviewAnnotations();
+
+  $('saveStatus').textContent = 'Project loaded.';
+  showTab('editorSection');
+}
+
+async function saveProject() {
+  if(!currentProject) {
+    currentProject = {
+      id:makeId(),
+      type:'project'
+    };
+  }
+
+  currentProject.type = 'project';
+  currentProject.name =
+    $('projectName').value.trim() || 'Untitled Project';
+
+  currentProject.code = $('code').value;
+  currentProject.updatedAt = Date.now();
+  currentProject.previewAnnotations = previewStrokes;
+
+  await putRecord(currentProject);
+  await refreshData();
+
+  $('saveStatus').textContent =
+    'Saved locally at ' + new Date().toLocaleTimeString();
+}
+
+function scheduleSave() {
+  $('saveStatus').textContent = 'Saving...';
+
+  clearTimeout(saveTimer);
+
+  saveTimer = setTimeout(async () => {
+    try {
+      await saveProject();
+    } catch(error) {
+      $('saveStatus').textContent =
+        'Save failed: ' + error.message;
+    }
+  },700);
+}
+
+function renderProjects() {
+  const list = $('projectList');
+  list.innerHTML = '';
+
+  if(!projects.length) {
+    list.innerHTML =
+      '<p class="muted">No saved projects yet.</p>';
+    return;
+  }
+
+  projects.sort((a,b) =>
+    (b.updatedAt || 0) - (a.updatedAt || 0)
+  );
+
+  for(const project of projects) {
+    const row = document.createElement('div');
+    row.className = 'listItem';
+
+    const name = document.createElement('div');
+    name.className = 'itemName';
+
+    const title = project.name || project.title || 'Untitled Project';
+    const date = project.updatedAt
+      ? new Date(project.updatedAt).toLocaleString()
+      : '';
+
+    name.innerHTML =
+      '<strong></strong><div class="small muted"></div>';
+
+    name.querySelector('strong').textContent = title;
+    name.querySelector('.muted').textContent = date;
+
+    const actions = document.createElement('div');
+    actions.className = 'itemActions';
+
+    const open = document.createElement('button');
+    open.textContent = 'Open';
+    open.onclick = () => openProject(project.id);
+
+    const download = document.createElement('button');
+    download.textContent = 'Download';
+    download.onclick = () => {
+      downloadBlob(
+        new Blob([getProjectCode(project)],{type:'text/html'}),
+        (title || 'project') + '.html'
+      );
+    };
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Delete';
+    remove.className = 'danger';
+    remove.onclick = async () => {
+      if(!confirm('Delete this project?')) return;
+
+      await deleteRecord(project.id);
+
+      if(currentProject?.id === project.id) {
+        currentProject = null;
+        $('projectName').value = '';
+        $('code').value = '';
+        $('previewFrame').srcdoc = '';
+      }
+
+      await refreshData();
+    };
+
+    actions.append(open,download,remove);
+    row.append(name,actions);
+    list.appendChild(row);
+  }
+}
+
+$('newProjectBtn').onclick = createProject;
+$('saveProjectBtn').onclick = saveProject;
+
+$('code').addEventListener('input',() => {
+  scheduleSave();
+});
+
+$('projectName').addEventListener('input',() => {
+  scheduleSave();
+});
+
+$('runBtn').onclick = runPreview;
+
+$('clearCodeBtn').onclick = async () => {
+  if(!confirm('Clear the current code?')) return;
+
+  $('code').value = '';
+  runPreview();
+  scheduleSave();
+};
+
+$('downloadHtmlBtn').onclick = () => {
+  const name =
+    $('projectName').value.trim() || 'project';
+
+  downloadBlob(
+    new Blob([$('code').value],{type:'text/html'}),
+    name + '.html'
+  );
+};
+
+/* ==========================================
+   HTML PREVIEW
+========================================== */
+
+function runPreview() {
+  $('previewFrame').srcdoc = $('code').value;
+}
+
+$('fullscreenBtn').onclick = () => {
+  const frame = $('previewFrame');
+
+  if(frame.requestFullscreen) {
+    frame.requestFullscreen();
+  } else if(frame.webkitRequestFullscreen) {
+    frame.webkitRequestFullscreen();
+  }
+};
+
+/* ==========================================
+   PREVIEW ANNOTATION
+========================================== */
+
+function resizePreviewCanvas() {
+  const canvas = $('previewInk');
+  const wrap = $('previewWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+
+  drawPreviewAnnotations();
+}
+
+function drawPreviewAnnotations() {
+  const canvas = $('previewInk');
+  const context = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.clearRect(0,0,rect.width,rect.height);
+
+  for(const stroke of previewStrokes) {
+    if(!stroke.points?.length) continue;
+
+    context.save();
+
+    context.globalCompositeOperation =
+      stroke.tool === 'eraser'
+        ? 'destination-out'
+        : 'source-over';
+
+    context.globalAlpha =
+      stroke.tool === 'highlighter' ? 0.3 : 1;
+
+    context.strokeStyle = stroke.color;
+    context.lineWidth = stroke.size * rect.width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    context.beginPath();
+
+    stroke.points.forEach((point,index) => {
+      const x = point.x * rect.width;
+      const y = point.y * rect.height;
+
+      if(index === 0) context.moveTo(x,y);
+      else context.lineTo(x,y);
+    });
+
+    context.stroke();
+    context.restore();
+  }
+}
+
+$('previewInkToggle').onclick = () => {
+  previewDrawing = !previewDrawing;
+
+  $('previewInk').classList.toggle('active',previewDrawing);
+  $('previewInkToggle').textContent =
+    previewDrawing
+      ? 'Disable Preview Drawing'
+      : 'Enable Preview Drawing';
+};
+
+const previewCanvas = $('previewInk');
+
+previewCanvas.addEventListener('pointerdown',event => {
+  if(!previewDrawing) return;
+
+  event.preventDefault();
+  previewCanvas.setPointerCapture(event.pointerId);
+
+  const rect = previewCanvas.getBoundingClientRect();
+
+  previewStroke = {
+    tool:$('previewTool').value,
+    color:$('previewColor').value,
+    size:Number($('previewSize').value)/rect.width,
+    points:[{
+      x:(event.clientX-rect.left)/rect.width,
+      y:(event.clientY-rect.top)/rect.height
+    }]
+  };
+
+  previewStrokes.push(previewStroke);
+  drawPreviewAnnotations();
+});
+
+previewCanvas.addEventListener('pointermove',event => {
+  if(!previewStroke) return;
+
+  const rect = previewCanvas.getBoundingClientRect();
+
+  previewStroke.points.push({
+    x:(event.clientX-rect.left)/rect.width,
+    y:(event.clientY-rect.top)/rect.height
+  });
+
+  drawPreviewAnnotations();
+});
+
+function finishPreviewStroke() {
+  if(!previewStroke) return;
+
+  previewStroke = null;
+
+  if(currentProject) {
+    currentProject.previewAnnotations = previewStrokes;
+    scheduleSave();
+  }
+}
+
+previewCanvas.addEventListener('pointerup',finishPreviewStroke);
+previewCanvas.addEventListener('pointercancel',finishPreviewStroke);
+
+$('previewUndo').onclick = () => {
+  previewStrokes.pop();
+  drawPreviewAnnotations();
+  if(currentProject) scheduleSave();
+};
+
+$('previewClear').onclick = () => {
+  if(!confirm('Clear preview annotations?')) return;
+
+  previewStrokes = [];
+  drawPreviewAnnotations();
+
+  if(currentProject) scheduleSave();
+};
+
+$('previewFrame').addEventListener('load',() => {
+  setTimeout(resizePreviewCanvas,150);
+});
+
+window.addEventListener('resize',resizePreviewCanvas);
+
+/* ==========================================
+   FILE HELPERS
+========================================== */
+
+function downloadBlob(blob,filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+
+  anchor.href = url;
+  anchor.download = filename;
+
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url),1500);
+}
+
+/* ==========================================
+   HTML IMPORT
+========================================== */
+
+$('importHtmlBtn').onclick = () =>
+  $('htmlFileInput').click();
+
+$('htmlFileInput').onchange = async event => {
+  const file = event.target.files[0];
+  if(!file) return;
+
+  const code = await file.text();
+
+  const project = {
+    id:makeId(),
+    type:'project',
+    name:file.name.replace(/\.(html|htm)$/i,''),
+    code,
+    updatedAt:Date.now(),
+    previewAnnotations:[]
+  };
+
+  await putRecord(project);
+  await refreshData();
+  await openProject(project.id);
+
+  event.target.value = '';
+};
+
+/* ==========================================
+   DOCUMENT IMPORT AND LIBRARY
+========================================== */
+
+$('importDocumentBtn').onclick = () =>
+  $('documentFileInput').click();
+
+$('documentFileInput').onchange = async event => {
+  const files = Array.from(event.target.files || []);
+
+  for(const file of files) {
+    const extension = file.name.split('.').pop().toLowerCase();
+
+    if(!['pdf','docx','txt','md'].includes(extension)) {
+      alert('Unsupported file: ' + file.name);
+      continue;
+    }
+
+    const record = {
+      id:makeId(),
+      type:'document',
+      name:file.name,
+      mime:file.type || '',
+      blob:file,
+      notes:'',
+      annotations:{},
+      updatedAt:Date.now()
+    };
+
+    await putRecord(record);
+  }
+
+  await refreshData();
+  event.target.value = '';
+};
+
+function renderDocuments() {
+  const list = $('documentList');
+  list.innerHTML = '';
+
+  if(!documents.length) {
+    list.innerHTML =
+      '<p class="muted">No documents imported yet.</p>';
+    return;
+  }
+
+  documents.sort((a,b) =>
+    (b.updatedAt || 0) - (a.updatedAt || 0)
+  );
+
+  for(const doc of documents) {
+    const row = document.createElement('div');
+    row.className = 'listItem';
+
+    const name = document.createElement('div');
+    name.className = 'itemName';
+
+    const strong = document.createElement('strong');
+    strong.textContent = doc.name;
+
+    const detail = document.createElement('div');
+    detail.className = 'small muted';
+    detail.textContent = doc.updatedAt
+      ? new Date(doc.updatedAt).toLocaleString()
+      : '';
+
+    name.append(strong,detail);
+
+    const actions = document.createElement('div');
+    actions.className = 'itemActions';
+
+    const open = document.createElement('button');
+    open.textContent = 'Open';
+    open.onclick = () => selectDocument(doc.id);
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Delete';
+    remove.className = 'danger';
+
+    remove.onclick = async () => {
+      if(!confirm('Delete this document and its annotations?')) return;
+
+      await deleteRecord(doc.id);
+
+      if(currentDoc?.id === doc.id) {
+        closeCurrentDocument();
+      }
+
+      await refreshData();
+    };
+
+    actions.append(open,remove);
+    row.append(name,actions);
+    list.appendChild(row);
+  }
+}
+
+function closeCurrentDocument() {
+  currentDoc = null;
+  currentPdf = null;
+
+  if(documentURL) {
+    URL.revokeObjectURL(documentURL);
+    documentURL = null;
+  }
+
+  $('docTitle').textContent = 'Choose a document';
+  $('docEmpty').classList.remove('hidden');
+  $('pdfViewerHost').classList.add('hidden');
+  $('pdfViewerHost').innerHTML = '';
+  $('pdfAnnotationToolbar').classList.add('hidden');
+  $('docContent').classList.add('hidden');
+  $('docNotes').value = '';
+  $('docNotes').disabled = true;
+  $('downloadDocumentBtn').disabled = true;
+  $('deleteDocumentBtn').disabled = true;
+}
+
+/* ==========================================
+   DOCUMENT READER LIBRARIES
+========================================== */
+
+function loadScript(url) {
+  return new Promise((resolve,reject) => {
+    const existing = document.querySelector(
+      'script[data-library="' + url + '"]'
+    );
+
+    if(existing) {
+      if(existing.dataset.loaded === 'yes') {
+        resolve();
+      } else {
+        existing.addEventListener('load',resolve,{once:true});
+        existing.addEventListener('error',reject,{once:true});
+      }
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = url;
+    script.dataset.library = url;
+    script.onload = () => {
+      script.dataset.loaded = 'yes';
+      resolve();
+    };
+    script.onerror = () =>
+      reject(new Error('Could not load reader library.'));
+
+    document.head.appendChild(script);
+  });
+}
+
+const PDFJS_VERSION = '3.11.174';
+const PDFJS_URL =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' +
+  PDFJS_VERSION + '/pdf.min.js';
+
+const PDFJS_WORKER =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' +
+  PDFJS_VERSION + '/pdf.worker.min.js';
+
+async function loadPdfLibrary() {
+  await loadScript(PDFJS_URL);
+
+  if(!window.pdfjsLib) {
+    throw new Error('PDF.js failed to initialize.');
+  }
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+}
+
+/* ==========================================
+   OPEN DOCUMENT
+========================================== */
+
+async function selectDocument(id) {
+  const doc = documents.find(item => item.id === id);
+  if(!doc) return;
+
+  currentDoc = doc;
+  currentPdf = null;
+  pdfZoom = 1;
+  pdfAnnotating = false;
+  documentZoom = 1;
+
+  if(documentURL) URL.revokeObjectURL(documentURL);
+  documentURL = URL.createObjectURL(doc.blob);
+
+  $('docTitle').textContent = doc.name;
+  $('docNotes').value = doc.notes || '';
+  $('docNotes').disabled = false;
+
+  $('docEmpty').classList.add('hidden');
+  $('pdfViewerHost').classList.add('hidden');
+  $('docContent').classList.add('hidden');
+  $('pdfAnnotationToolbar').classList.add('hidden');
+
+  $('downloadDocumentBtn').disabled = false;
+  $('deleteDocumentBtn').disabled = false;
+
+  const extension = doc.name.split('.').pop().toLowerCase();
+
+  if(extension === 'pdf' || doc.mime === 'application/pdf') {
+    $('pdfViewerHost').classList.remove('hidden');
+    $('pdfAnnotationToolbar').classList.remove('hidden');
+
+    $('docAnnotateToggle').classList.remove('active');
+    $('docAnnotateToggle').textContent = 'Enable Annotation';
+
+    $('pdfViewerHost').innerHTML =
+      '<p style="color:white;text-align:center;padding:20px">Loading PDF...</p>';
+
+    try {
+      await loadPdfLibrary();
+
+      const loadingTask = pdfjsLib.getDocument({
+        url:documentURL
+      });
+
+      currentPdf = await loadingTask.promise;
+
+      await renderPdfPages();
+
+    } catch(error) {
+      $('pdfViewerHost').textContent =
+        'Unable to open PDF: ' + error.message;
+    }
+  }
+
+  else if(extension === 'docx') {
+    $('docContent').classList.remove('hidden');
+    $('docContent').textContent = 'Loading Word document...';
+
+    try {
+      await loadScript(
+        'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js'
+      );
+
+      const result = await mammoth.convertToHtml({
+        arrayBuffer:await doc.blob.arrayBuffer()
+      });
+
+      $('docContent').innerHTML =
+        result.value || '<p>No readable content found.</p>';
+
+    } catch(error) {
+      $('docContent').textContent =
+        'Unable to read DOCX: ' + error.message;
+    }
+  }
+
+  else {
+    $('docContent').classList.remove('hidden');
+    $('docContent').textContent = await doc.blob.text();
+  }
+
+  $('docNoteStatus').textContent = 'Document loaded.';
+}
+
+/* ==========================================
+   PDF PAGE RENDERING
+========================================== */
+
+async function renderPdfPages() {
+  if(!currentPdf || !currentDoc) return;
+
+  const host = $('pdfViewerHost');
+  host.innerHTML = '';
+
+  const availableWidth = Math.max(250,host.clientWidth - 40);
+  const pageCount = currentPdf.numPages;
+
+  for(let pageNumber=1;pageNumber<=pageCount;pageNumber++) {
+    if(!currentDoc || !currentPdf) return;
+
+    const page = await currentPdf.getPage(pageNumber);
+
+    const baseViewport = page.getViewport({scale:1});
+    const scale = (availableWidth / baseViewport.width) * pdfZoom;
+    const viewport = page.getViewport({scale});
+
+    const dpr = window.devicePixelRatio || 1;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'pdf-page';
+    wrapper.dataset.page = pageNumber;
+
+    const pdfCanvas = document.createElement('canvas');
+
+    pdfCanvas.width = Math.round(viewport.width*dpr);
+    pdfCanvas.height = Math.round(viewport.height*dpr);
+    pdfCanvas.style.width = viewport.width + 'px';
+    pdfCanvas.style.height = viewport.height + 'px';
+
+    wrapper.appendChild(pdfCanvas);
+    host.appendChild(wrapper);
+
+    await page.render({
+      canvasContext:pdfCanvas.getContext('2d'),
+      viewport,
+      transform:dpr !== 1 ? [dpr,0,0,dpr,0,0] : null
+    }).promise;
+
+    const inkCanvas = document.createElement('canvas');
+
+    inkCanvas.className = 'pdf-ink';
+    inkCanvas.width = Math.round(viewport.width*dpr);
+    inkCanvas.height = Math.round(viewport.height*dpr);
+    inkCanvas.style.width = viewport.width + 'px';
+    inkCanvas.style.height = viewport.height + 'px';
+
+    wrapper.appendChild(inkCanvas);
+
+    setupPdfInk(inkCanvas,pageNumber);
+    drawPdfAnnotations(inkCanvas,pageNumber);
+  }
+}
+
+/* ==========================================
+   PDF ANNOTATION DRAWING
+========================================== */
+
+function drawPdfAnnotations(canvas,pageNumber) {
+  const context = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.clearRect(0,0,rect.width,rect.height);
+
+  const strokes =
+    currentDoc?.annotations?.[pageNumber] || [];
+
+  for(const stroke of strokes) {
+    if(!stroke.points?.length) continue;
+
+    context.save();
+
+    context.globalCompositeOperation =
+      stroke.tool === 'eraser'
+        ? 'destination-out'
+        : 'source-over';
+
+    context.globalAlpha =
+      stroke.tool === 'highlighter' ? 0.3 : 1;
+
+    context.strokeStyle = stroke.color;
+    context.lineWidth = stroke.size * rect.width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    context.beginPath();
+
+    stroke.points.forEach((point,index) => {
+      const x = point.x * rect.width;
+      const y = point.y * rect.height;
+
+      if(index === 0) context.moveTo(x,y);
+      else context.lineTo(x,y);
+    });
+
+    context.stroke();
+    context.restore();
+  }
+}
+
+/* ==========================================
+   PDF STYLUS INPUT
+========================================== */
+
+function setupPdfInk(canvas,pageNumber) {
+  let activeStroke = null;
+
+  canvas.onpointerdown = event => {
+    if(!pdfAnnotating) return;
+
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+
+    const rect = canvas.getBoundingClientRect();
+
+    if(!currentDoc.annotations) currentDoc.annotations = {};
+    if(!currentDoc.annotations[pageNumber]) {
+      currentDoc.annotations[pageNumber] = [];
+    }
+
+    activeStroke = {
+      tool:$('docInkTool').value,
+      color:$('docInkColor').value,
+      size:Number($('docInkSize').value)/rect.width,
+      createdAt:Date.now(),
+      points:[{
+        x:(event.clientX-rect.left)/rect.width,
+        y:(event.clientY-rect.top)/rect.height
+      }]
+    };
+
+    currentDoc.annotations[pageNumber].push(activeStroke);
+    drawPdfAnnotations(canvas,pageNumber);
+  };
+
+  canvas.onpointermove = event => {
+    if(!activeStroke) return;
+
+    event.preventDefault();
+
+    const rect = canvas.getBoundingClientRect();
+
+    const pressure =
+      event.pointerType === 'pen' && event.pressure > 0
+        ? event.pressure
+        : 1;
+
+    activeStroke.points.push({
+      x:(event.clientX-rect.left)/rect.width,
+      y:(event.clientY-rect.top)/rect.height
+    });
+
+    if(event.pointerType === 'pen') {
+      activeStroke.size =
+        (Number($('docInkSize').value)*pressure)/rect.width;
+    }
+
+    drawPdfAnnotations(canvas,pageNumber);
+  };
+
+  async function finishStroke() {
+    if(!activeStroke) return;
+
+    activeStroke = null;
+    await saveDocumentAnnotations();
+    drawPdfAnnotations(canvas,pageNumber);
+  }
+
+  canvas.onpointerup = finishStroke;
+  canvas.onpointercancel = finishStroke;
+}
+
+/* ==========================================
+   PDF ANNOTATION CONTROLS
+========================================== */
+
+$('docAnnotateToggle').onclick = () => {
+  pdfAnnotating = !pdfAnnotating;
+
+  $('docAnnotateToggle').classList.toggle(
+    'active',pdfAnnotating
+  );
+
+  $('docAnnotateToggle').textContent =
+    pdfAnnotating ? 'Annotation Enabled' : 'Enable Annotation';
+
+  document.querySelectorAll('.pdf-ink').forEach(canvas => {
+    canvas.classList.toggle('annotating',pdfAnnotating);
+  });
+};
+
+async function saveDocumentAnnotations() {
+  if(!currentDoc) return;
+
+  currentDoc.updatedAt = Date.now();
+
+  await putRecord(currentDoc);
+  await refreshData();
+
+  $('docNoteStatus').textContent =
+    'Annotations saved locally.';
+}
+
+$('docUndo').onclick = async () => {
+  if(!currentDoc?.annotations) return;
+
+  let latestPage = null;
+  let latestIndex = -1;
+  let latestTime = -1;
+
+  for(const [page,strokes] of
+      Object.entries(currentDoc.annotations)) {
+
+    strokes.forEach((stroke,index) => {
+      const time = stroke.createdAt || 0;
+
+      if(time >= latestTime) {
+        latestTime = time;
+        latestPage = page;
+        latestIndex = index;
+      }
+    });
+  }
+
+  if(latestPage !== null) {
+    currentDoc.annotations[latestPage].splice(latestIndex,1);
+
+    await saveDocumentAnnotations();
+    await renderPdfPages();
+  }
+};
+
+$('docClear').onclick = async () => {
+  if(!currentDoc) return;
+
+  if(!confirm('Clear all annotations in this PDF?')) return;
+
+  currentDoc.annotations = {};
+
+  await saveDocumentAnnotations();
+  await renderPdfPages();
+};
+
+$('docZoomIn').onclick = async () => {
+  if(currentPdf) {
+    pdfZoom = Math.min(2.5,pdfZoom+0.15);
+    await renderPdfPages();
+  }
+};
+
+$('docZoomOut').onclick = async () => {
+  if(currentPdf) {
+    pdfZoom = Math.max(0.5,pdfZoom-0.15);
+    await renderPdfPages();
+  }
+};
+
+/* ==========================================
+   DOCUMENT NOTES AND ACTIONS
+========================================== */
+
+let noteTimer = null;
+
+$('docNotes').addEventListener('input',() => {
+  if(!currentDoc) return;
+
+  $('docNoteStatus').textContent = 'Saving notes...';
+
+  clearTimeout(noteTimer);
+
+  noteTimer = setTimeout(async () => {
+    currentDoc.notes = $('docNotes').value;
+    currentDoc.updatedAt = Date.now();
+
+    await putRecord(currentDoc);
+    await refreshData();
+
+    $('docNoteStatus').textContent = 'Notes saved locally.';
+  },500);
+});
+
+$('downloadDocumentBtn').onclick = () => {
+  if(!currentDoc) return;
+
+  downloadBlob(currentDoc.blob,currentDoc.name);
+};
+
+$('deleteDocumentBtn').onclick = async () => {
+  if(!currentDoc) return;
+
+  if(!confirm('Delete this document and all its annotations?')) return;
+
+  const id = currentDoc.id;
+
+  await deleteRecord(id);
+  closeCurrentDocument();
+  await refreshData();
+};
+
+/* ==========================================
+   GOOGLE DOCS LINK
+========================================== */
+
+$('openGoogleDocsBtn').onclick = () => {
+  const url = $('googleDocsUrl').value.trim();
+
+  if(!url) {
+    alert('Paste a Google Docs URL first.');
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if(parsed.protocol !== 'https:' ||
+       !['docs.google.com','drive.google.com'].includes(parsed.hostname)) {
+      alert('Please enter a valid Google Docs or Google Drive HTTPS link.');
+      return;
+    }
+
+    window.open(parsed.href,'_blank','noopener');
+
+  } catch {
+    alert('That URL is not valid.');
+  }
+};
+
+/* ==========================================
+   FULL BACKUP AND RESTORE
+========================================== */
+
+function blobToDataURL(blob) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataURLToBlob(dataURL) {
+  const parts = dataURL.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const binary = atob(parts[1]);
+  const bytes = new Uint8Array(binary.length);
+
+  for(let i=0;i<binary.length;i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return new Blob([bytes],{type:mime});
+}
+
+$('backupBtn').onclick = async () => {
+  try {
+    const records = await getAllRecords();
+
+    const backupRecords = [];
+
+    for(const record of records) {
+      const copy = {...record};
+
+      if(record.blob) {
+        copy.blobData = await blobToDataURL(record.blob);
+        copy.blob = undefined;
+      }
+
+      backupRecords.push(copy);
+    }
+
+    const backup = {
+      app:'HTML Studio',
+      backupVersion:1,
+      createdAt:new Date().toISOString(),
+      records:backupRecords
+    };
+
+    downloadBlob(
+      new Blob([JSON.stringify(backup)],{
+        type:'application/json'
+      }),
+      'html-studio-backup.json'
+    );
+
+  } catch(error) {
+    alert('Backup failed: ' + error.message);
+  }
+};
+
+$('restoreBtn').onclick = () => {
+  const input = document.createElement('input');
+
+  input.type = 'file';
+  input.accept = '.json,application/json';
+
+  input.onchange = async () => {
+    const file = input.files[0];
+    if(!file) return;
+
+    try {
+      const backup = JSON.parse(await file.text());
+
+      if(backup.app !== 'HTML Studio' ||
+         !Array.isArray(backup.records)) {
+        throw new Error('This is not a valid HTML Studio backup.');
+      }
+
+      if(!confirm(
+        'Restore this backup? Existing records with matching IDs will be replaced.'
+      )) return;
+
+      for(const record of backup.records) {
+        const restored = {...record};
+
+        if(restored.blobData) {
+          restored.blob = dataURLToBlob(restored.blobData);
+          delete restored.blobData;
+        }
+
+        await putRecord(restored);
+      }
+
+      await refreshData();
+
+      alert('Backup restored successfully.');
+
+    } catch(error) {
+      alert('Restore failed: ' + error.message);
+    }
+  };
+
+  input.click();
+};
+
+/* ==========================================
+   SERVICE WORKER AND APP UPDATES
+========================================== */
+
+if('serviceWorker' in navigator) {
+  window.addEventListener('load',async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register('./sw.js');
+
+      if(registration.waiting) {
+        waitingWorker = registration.waiting;
+        $('updateNotice').classList.remove('hidden');
+      }
+
+      registration.addEventListener('updatefound',() => {
+        const worker = registration.installing;
+        if(!worker) return;
+
+        worker.addEventListener('statechange',() => {
+          if(worker.state === 'installed' &&
+             navigator.serviceWorker.controller) {
+            waitingWorker = registration.waiting || worker;
+            $('updateNotice').classList.remove('hidden');
+          }
+        });
+      });
+
+      registration.update();
+
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',() => {
+          window.location.reload();
+        }
+      );
+
+    } catch(error) {
+      console.warn('Service worker registration failed:',error);
+    }
+  });
+}
+
+$('updateNow').onclick = () => {
+  if(waitingWorker) {
+    waitingWorker.postMessage({type:'SKIP_WAITING'});
+  } else {
+    window.location.reload();
+  }
+};
+
+/* ==========================================
+   START APPLICATION
+========================================== */
+
+async function startApp() {
+  try {
+    await openDatabase();
+    await refreshData();
+
+    if(projects.length) {
+      const latest = [...projects].sort((a,b) =>
+        (b.updatedAt || 0) - (a.updatedAt || 0)
+      )[0];
+
+      await openProject(latest.id);
+    } else {
+      $('code').value = defaultHTML();
+      runPreview();
+    }
+
+    resizePreviewCanvas();
+
+  } catch(error) {
+    alert(
+      'HTML Studio could not open its local database. ' +
+      error.message
+    );
+  }
+}
+
+startApp();
+
 </script>
-</body></html>
+</body>
+</html>
